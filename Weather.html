@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #2193b0, #6dd5ed);
+      text-align: center;
+      padding: 30px;
+      color: white;
+    }
+    .container {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      margin: auto;
+    }
+    input, button {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: none;
+      font-size: 16px;
+    }
+    input {
+      width: 80%;
+    }
+    button {
+      background: #ff9800;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e68900;
+    }
+    #weather {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌦 Weather Website</h1>
+  <div class="container">
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="weather"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("city").value;
+      const url = `https://weatherapi-com.p.rapidapi.com/current.json?q=${city}`;
+      
+      const options = {
+        method: 'GET',
+        headers: {
+          'x-rapidapi-key': '3eda007c88msh59caf5165dab4f0p1ddf91jsn81b71632c600',
+          'x-rapidapi-host': 'weatherapi-com.p.rapidapi.com'
+        }
+      };
+
+      try {
+        const response = await fetch(url, options);
+        const data = await response.json();
+
+        if (data.error) {
+          document.getElementById("weather").innerHTML = "<p style='color:red;'>City not found!</p>";
+          return;
+        }
+
+        document.getElementById("weather").innerHTML = `
+          <h2>${data.location.name}, ${data.location.country}</h2>
+          <p>🌡️ Temperature: ${data.current.temp_c} °C</p>
+          <p>☁️ Condition: ${data.current.condition.text}</p>
+          <img src="https:${data.current.condition.icon}" alt="weather icon">
+          <p>💨 Wind: ${data.current.wind_kph} kph</p>
+          <p>💧 Humidity: ${data.current.humidity}%</p>
+        `;
+      } catch (error) {
+        document.getElementById("weather").innerHTML = "<p style='color:red;'>Error fetching weather!</p>";
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
